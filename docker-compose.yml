@@ -1,0 +1,52 @@
+
+
+services:
+  php-app:
+    image: php-app:2.0.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: php-app
+    ports:
+      - "80:80"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      - my-mysql
+    networks:
+      - my-network
+
+  my-mysql:
+    image: mysql:latest
+    container_name: my-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: person
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./person.sql:/docker-entrypoint-initdb.d/person.sql:ro
+    networks:
+      - my-network
+
+  my-phpmyadmin:
+    image: phpmyadmin
+    container_name: my-phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: my-mysql
+    depends_on:
+      - my-mysql
+    networks:
+      - my-network
+
+volumes:
+  mysql_data:
+
+networks:
+  my-network:
+    name: my-network
